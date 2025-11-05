@@ -1,4 +1,3 @@
-# app.py
 import os
 import streamlit as st
 from google import generativeai as genai
@@ -14,34 +13,60 @@ model = genai.GenerativeModel("gemini-2.5-flash")
 # Streamlit Page Setup
 st.set_page_config(page_title="AI Code Reviewer", page_icon="🤖", layout="wide")
 
-# Custom CSS for center alignment and better text visibility
-st.markdown("""
+# --- Dark Mode State ---
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
+
+# --- Toggle Button ---
+mode = st.toggle("🌗 Dark Mode", value=st.session_state.dark_mode)
+st.session_state.dark_mode = mode
+
+# --- CSS Styling based on Mode ---
+if st.session_state.dark_mode:
+    background_color = "#0E1117"
+    text_color = "#FAFAFA"
+    secondary_text = "#BBBBBB"
+else:
+    background_color = "#FFFFFF"
+    text_color = "#1E1E1E"
+    secondary_text = "#222222"
+
+# --- Inject CSS ---
+st.markdown(f"""
     <style>
-        .centered-text {
+        body {{
+            background-color: {background_color};
+            color: {text_color};
+        }}
+        .centered-text {{
             text-align: center;
             font-weight: 700;
-            color: #1E1E1E; /* Dark text */
-        }
-        .description {
+            color: {text_color};
+        }}
+        .description {{
             text-align: center;
             font-size: 18px;
             font-weight: 500;
-            color: #222222; /* Stronger contrast */
+            color: {secondary_text};
             margin-top: -10px;
             line-height: 1.6;
-        }
-        .stTextArea textarea {
+        }}
+        .stTextArea textarea {{
             font-family: monospace;
             font-size: 15px;
-        }
-        /* Center footer text */
-        footer {visibility: hidden;}
+            background-color: {'#1E1E1E' if st.session_state.dark_mode else '#F9F9F9'};
+            color: {text_color};
+        }}
+        .stSelectbox, .stButton>button {{
+            color: {text_color} !important;
+        }}
+        footer {{visibility: hidden;}}
     </style>
 """, unsafe_allow_html=True)
 
-# Centered title and intro
+# --- Page Title and Description ---
 st.markdown("<h1 class='centered-text'>🤖 AI-Powered Code Reviewer</h1>", unsafe_allow_html=True)
-st.markdown("""
+st.markdown(f"""
     <p class='description'>
         Welcome to your <b>AI Code Reviewer.</b><br>
         Paste your code below, choose the programming language, and get AI-driven insights on:<br>
@@ -51,36 +76,24 @@ st.markdown("""
 
 st.markdown("---")
 
-# Language dropdown
+# --- Language Selection ---
 language = st.selectbox(
     "🌐 Select Programming Language:",
     [
-        "Auto Detect",
-        "Python",
-        "C",
-        "C++",
-        "Java",
-        "JavaScript",
-        "HTML/CSS",
-        "SQL",
-        "Go",
-        "PHP",
-        "Rust",
-        "Swift",
-        "Other"
+        "Auto Detect", "Python", "C", "C++", "Java", "JavaScript",
+        "HTML/CSS", "SQL", "Go", "PHP", "Rust", "Swift", "Other"
     ]
 )
 
-# Code input area
+# --- Code Input ---
 user_code = st.text_area("💻 Paste your code here:", height=300, placeholder="def add(a, b):\n    return a + b")
 
-# Review Button
+# --- Review Button ---
 if st.button("🔍 Review My Code"):
     if not user_code.strip():
         st.warning("Please paste some code first!")
     else:
         with st.spinner("Analyzing your code with Gemini... ⏳"):
-            # Create the review prompt
             prompt = f"""
             You are an expert software engineer and code reviewer.
             Review the following {language if language != "Auto Detect" else "code"}.
@@ -96,7 +109,6 @@ if st.button("🔍 Review My Code"):
             """
 
             try:
-                # Generate AI review
                 response = model.generate_content(prompt)
                 feedback = response.text
 
@@ -112,11 +124,11 @@ if st.button("🔍 Review My Code"):
             except Exception as e:
                 st.error(f"An error occurred: {e}")
 
-# Footer
+# --- Footer ---
 st.markdown("---")
 st.markdown(
-    """
-    <div style='text-align:center; color:gray;'>
+    f"""
+    <div style='text-align:center; color:{secondary_text};'>
         Built with ❤️ using Streamlit<br>
         © 2025 AI Code Reviewer. All Rights Reserved.
     </div>
